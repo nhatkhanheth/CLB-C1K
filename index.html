@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLB C1K</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #161923;
+    --surface2: #1e2435;
+    --border: #2a3045;
+    --accent: #4ade80;
+    --accent-dim: rgba(74,222,128,0.12);
+    --red: #f87171;
+    --red-dim: rgba(248,113,113,0.12);
+    --yellow: #fbbf24;
+    --text: #e8ecf4;
+    --muted: #6b7694;
+    --card-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* LAYOUT */
+  .shell { display: flex; min-height: 100vh; }
+
+  nav {
+    width: 220px;
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 24px 0;
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    padding: 0 20px 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .logo-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+  }
+  .logo-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  nav a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 20px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 500;
+    border-radius: 0;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+  nav a:hover { color: var(--text); background: var(--surface2); }
+  nav a.active { color: var(--accent); background: var(--accent-dim); border-left-color: var(--accent); }
+
+  nav .spacer { flex: 1; }
+  nav .version { padding: 16px 20px; font-size: 11px; color: var(--muted); }
+
+  main {
+    margin-left: 220px;
+    flex: 1;
+    padding: 32px;
+    max-width: 1100px;
+  }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-header {
+    margin-bottom: 28px;
+  }
+  .page-header h1 {
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .page-header p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--card-shadow);
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .stat-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+  .stat-val.pos { color: var(--accent); }
+  .stat-val.neg { color: var(--red); }
+
+  /* FORMS */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .form-grid.full { grid-template-columns: 1fr; }
+
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 12px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+  select option { background: var(--surface2); }
+
+  .btn {
+    padding: 9px 18px;
+    border-radius: 7px;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--accent); color: #0d0f14; }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-danger { background: var(--red-dim); color: var(--red); border: 1px solid var(--red); }
+  .btn-danger:hover { background: rgba(248,113,113,0.2); }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* TABLES */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+
+  .amount-pos { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+  .amount-neg { color: var(--red); font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+  .amount-zero { color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-green { background: var(--accent-dim); color: var(--accent); }
+  .badge-red { background: var(--red-dim); color: var(--red); }
+  .badge-yellow { background: rgba(251,191,36,0.15); color: var(--yellow); }
+
+  /* CHECKBOX GRID */
+  .member-check-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .member-chip {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+    font-size: 13px;
+    user-select: none;
+    transition: all 0.15s;
+  }
+  .member-chip.checked {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+  .member-chip input { display: none; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .tab {
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* UTILS */
+  .flex { display: flex; }
+  .flex-between { display: flex; justify-content: space-between; align-items: center; }
+  .gap-8 { gap: 8px; }
+  .gap-14 { gap: 14px; }
+  .mb-14 { margin-bottom: 14px; }
+  .mb-20 { margin-bottom: 20px; }
+  .mt-14 { margin-top: 14px; }
+  .mt-20 { margin-top: 20px; }
+  .text-muted { color: var(--muted); font-size: 12px; }
+  .text-center { text-align: center; }
+
+  .empty {
+    padding: 48px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 10px; }
+
+  /* section title */
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  /* modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.65);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000;
+    display: none;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    width: 460px;
+    max-width: 95vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+
+  /* toast */
+  #toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 9999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.25s;
+    max-width: 300px;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.success { border-left: 3px solid var(--accent); color: var(--accent); }
+  #toast.error { border-left: 3px solid var(--red); color: var(--red); }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* balance bar */
+  .balance-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .balance-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s;
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <nav>
+    <div class="logo">
+      <div class="logo-title">💰 CLB C1K</div>
+      <div class="logo-sub">Quản lý chi tiêu tập thể</div>
+    </div>
+    <a onclick="showPage('dashboard')" class="active" id="nav-dashboard">📊 Tổng quan</a>
+    <a onclick="showPage('members')" id="nav-members">👥 Thành viên</a>
+    <a onclick="showPage('sessions')" id="nav-sessions">🍽 Ghi buổi</a>
+    <a onclick="showPage('history')" id="nav-history">📋 Lịch sử</a>
+    <a onclick="showPage('export')" id="nav-export">📤 Xuất báo cáo</a>
+    <div class="spacer"></div>
+    <div class="version">v1.0 — Lưu trong trình duyệt</div>
+  </nav>
+
+  <main>
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>Tổng quan</h1>
+        <p>Trạng thái quỹ và công nợ của từng thành viên</p>
+      </div>
+
+      <div class="stat-grid" id="stat-grid"></div>
+
+      <div class="card">
+        <div class="section-title">Công nợ thành viên</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Thành viên</th>
+              <th>Số dư</th>
+              <th>Trạng thái</th>
+              <th>Tiến trình</th>
+            </tr>
+          </thead>
+          <tbody id="member-balance-table"></tbody>
+        </table>
+      </div>
+
+      <div class="mt-20 card">
+        <div class="section-title">Giao dịch gần đây</div>
+        <div id="recent-txns"></div>
+      </div>
+    </div>
+
+    <!-- MEMBERS -->
+    <div class="page" id="page-members">
+      <div class="page-header flex-between">
+        <div>
+          <h1>Thành viên</h1>
+          <p>Quản lý danh sách thành viên và nạp tiền quỹ</p>
+        </div>
+        <button class="btn btn-primary" onclick="openAddMember()">+ Thêm thành viên</button>
+      </div>
+
+      <div class="card mb-20">
+        <div class="section-title">Nạp / trả tiền</div>
+        <div class="form-grid mb-14">
+          <div>
+            <label>Thành viên</label>
+            <select id="topup-member"></select>
+          </div>
+          <div>
+            <label>Số tiền (VND)</label>
+            <input type="number" id="topup-amount" placeholder="100000" step="1000">
+          </div>
+        </div>
+        <div class="mb-14">
+          <label>Ghi chú (tuỳ chọn)</label>
+          <input type="text" id="topup-note" placeholder="Nạp tiền tháng 6...">
+        </div>
+        <div class="flex gap-8">
+          <button class="btn btn-primary" onclick="doTopup()">💵 Nạp tiền / Trả nợ</button>
+          <button class="btn btn-ghost" onclick="doDeduct()">➖ Trừ tiền</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Danh sách</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Tên</th>
+              <th>Số dư</th>
+              <th>Tổng nạp</th>
+              <th>Tổng chi</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="members-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SESSIONS -->
+    <div class="page" id="page-sessions">
+      <div class="page-header">
+        <h1>Ghi buổi</h1>
+        <p>Ghi lại buổi ăn / chơi và tự động chia đều</p>
+      </div>
+
+      <div class="card">
+        <div class="form-grid mb-14">
+          <div>
+            <label>Ngày</label>
+            <input type="date" id="sess-date">
+          </div>
+          <div>
+            <label>Loại hoạt động</label>
+            <select id="sess-type">
+              <option value="Ăn uống">🍽 Ăn uống</option>
+              <option value="Cà phê">☕ Cà phê</option>
+              <option value="Vui chơi">🎮 Vui chơi</option>
+              <option value="Khác">📦 Khác</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-14">
+          <label>Mô tả</label>
+          <input type="text" id="sess-desc" placeholder="Ăn tối sinh nhật, BBQ tất niên...">
+        </div>
+        <div class="mb-14">
+          <label>Tổng tiền (VND)</label>
+          <input type="number" id="sess-amount" placeholder="500000" step="1000" oninput="calcPerPerson()">
+        </div>
+
+        <div class="mb-14">
+          <label>Thành viên có mặt</label>
+          <div class="member-check-grid" id="sess-members"></div>
+        </div>
+
+        <div id="per-person-info" class="mb-14" style="display:none">
+          <div style="background:var(--accent-dim);border:1px solid rgba(74,222,128,0.25);border-radius:8px;padding:12px 16px;">
+            <span style="color:var(--muted);font-size:12px;">Mỗi người trả:</span>
+            <span id="per-person-val" style="font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--accent);margin-left:10px;"></span>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="saveSession()">✅ Lưu buổi này</button>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="page" id="page-history">
+      <div class="page-header flex-between">
+        <div>
+          <h1>Lịch sử</h1>
+          <p>Toàn bộ giao dịch và buổi chi tiêu</p>
+        </div>
+        <div class="flex gap-8">
+          <select id="history-filter-month" onchange="renderHistory()" style="width:auto">
+            <option value="">Tất cả tháng</option>
+          </select>
+          <select id="history-filter-type" onchange="renderHistory()" style="width:auto">
+            <option value="">Tất cả loại</option>
+            <option value="session">Buổi</option>
+            <option value="topup">Nạp/Trừ</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="history-table-wrap"></div>
+      </div>
+    </div>
+
+    <!-- EXPORT -->
+    <div class="page" id="page-export">
+      <div class="page-header">
+        <h1>Xuất báo cáo</h1>
+        <p>Tạo file Excel tổng kết tháng tự động</p>
+      </div>
+
+      <div class="card mb-20">
+        <div class="section-title">Chọn tháng xuất báo cáo</div>
+        <div class="form-grid mb-14">
+          <div>
+            <label>Tháng</label>
+            <select id="export-month">
+              <option value="1">Tháng 1</option><option value="2">Tháng 2</option>
+              <option value="3">Tháng 3</option><option value="4">Tháng 4</option>
+              <option value="5">Tháng 5</option><option value="6">Tháng 6</option>
+              <option value="7">Tháng 7</option><option value="8">Tháng 8</option>
+              <option value="9">Tháng 9</option><option value="10">Tháng 10</option>
+              <option value="11">Tháng 11</option><option value="12">Tháng 12</option>
+            </select>
+          </div>
+          <div>
+            <label>Năm</label>
+            <input type="number" id="export-year" value="2025">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="exportExcel()">📥 Tải file Excel</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Xem trước báo cáo</div>
+        <div id="export-preview"></div>
+      </div>
+
+      <div class="mt-20 card" style="border-color:var(--red);background:var(--red-dim)">
+        <div class="section-title" style="color:var(--red)">Vùng nguy hiểm</div>
+        <p class="text-muted mb-14">Xoá toàn bộ dữ liệu. Hành động này không thể hoàn tác.</p>
+        <button class="btn btn-danger" onclick="clearAll()">🗑 Xoá tất cả dữ liệu</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ADD MEMBER MODAL -->
+<div class="modal-overlay" id="modal-add-member">
+  <div class="modal">
+    <div class="modal-title">Thêm thành viên</div>
+    <div class="mb-14">
+      <label>Tên thành viên</label>
+      <input type="text" id="new-member-name" placeholder="Nguyễn Văn A">
+    </div>
+    <div class="mb-14">
+      <label>Số dư ban đầu (VND)</label>
+      <input type="number" id="new-member-balance" placeholder="0" value="0">
+      <div class="text-muted" style="margin-top:4px">Dương = có tiền, Âm = đang nợ</div>
+    </div>
+    <div class="flex gap-8 mt-14">
+      <button class="btn btn-primary" onclick="addMember()">Thêm</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-member')">Hủy</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let state = {
+  members: [],      // { id, name, balance, totalIn, totalOut }
+  transactions: [], // { id, date, type, desc, amount, memberIds, perPerson, category }
+};
+
+function save() { localStorage.setItem('quy_nhom_v1', JSON.stringify(state)); }
+function load() {
+  const d = localStorage.getItem('quy_nhom_v1');
+  if (d) state = JSON.parse(d);
+}
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById('nav-' + id).classList.add('active');
+  render();
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function render() {
+  renderDashboard();
+  renderMembersList();
+  renderTopupSelect();
+  renderSessionMembers();
+  renderHistory();
+  renderExportPreview();
+  populateHistoryMonths();
+}
+
+function fmt(n) {
+  return n.toLocaleString('vi-VN') + '₫';
+}
+
+function renderDashboard() {
+  const totalFund = state.members.reduce((s, m) => s + m.balance, 0);
+  const debtors = state.members.filter(m => m.balance < 0);
+  const totalSessions = state.transactions.filter(t => t.type === 'session').length;
+  const totalSpent = state.transactions
+    .filter(t => t.type === 'session')
+    .reduce((s, t) => s + t.amount, 0);
+
+  const sg = document.getElementById('stat-grid');
+  sg.innerHTML = `
+    <div class="stat">
+      <div class="stat-label">Quỹ hiện tại</div>
+      <div class="stat-val ${totalFund >= 0 ? 'pos' : 'neg'}">${fmt(totalFund)}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Thành viên</div>
+      <div class="stat-val">${state.members.length}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Đang nợ</div>
+      <div class="stat-val neg">${debtors.length} người</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Tổng buổi</div>
+      <div class="stat-val">${totalSessions}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Tổng đã chi</div>
+      <div class="stat-val neg">${fmt(totalSpent)}</div>
+    </div>
+  `;
+
+  const tbody = document.getElementById('member-balance-table');
+  if (!state.members.length) {
+    tbody.innerHTML = '<tr><td colspan="4" class="text-center" style="color:var(--muted);padding:32px">Chưa có thành viên nào</td></tr>';
+    return;
+  }
+  const maxAbs = Math.max(...state.members.map(m => Math.abs(m.balance)), 1);
+  tbody.innerHTML = state.members.map(m => {
+    const pct = Math.min(100, (Math.abs(m.balance) / maxAbs) * 100);
+    const color = m.balance >= 0 ? 'var(--accent)' : 'var(--red)';
+    return `<tr>
+      <td><b>${m.name}</b></td>
+      <td class="${m.balance > 0 ? 'amount-pos' : m.balance < 0 ? 'amount-neg' : 'amount-zero'}">${fmt(m.balance)}</td>
+      <td>${m.balance > 0 ? '<span class="badge badge-green">Đủ tiền</span>' : m.balance < 0 ? '<span class="badge badge-red">Đang nợ</span>' : '<span class="badge badge-yellow">Hòa vốn</span>'}</td>
+      <td style="width:140px">
+        <div class="balance-bar"><div class="balance-fill" style="width:${pct}%;background:${color}"></div></div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  const recent = [...state.transactions].reverse().slice(0, 5);
+  const rd = document.getElementById('recent-txns');
+  if (!recent.length) {
+    rd.innerHTML = '<div class="empty"><div class="empty-icon">📭</div>Chưa có giao dịch nào</div>';
+    return;
+  }
+  rd.innerHTML = `<table><thead><tr><th>Ngày</th><th>Mô tả</th><th>Số tiền</th><th>Loại</th></tr></thead><tbody>
+    ${recent.map(t => `<tr>
+      <td style="color:var(--muted)">${t.date}</td>
+      <td>${t.desc}</td>
+      <td class="${t.type === 'topup' ? 'amount-pos' : 'amount-neg'}">${fmt(t.amount)}</td>
+      <td>${t.type === 'session' ? `<span class="badge badge-red">${t.category || 'Buổi'}</span>` : `<span class="badge badge-green">Nạp tiền</span>`}</td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+function renderMembersList() {
+  const tbody = document.getElementById('members-table');
+  if (!state.members.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="text-center" style="color:var(--muted);padding:32px">Chưa có thành viên. Hãy thêm thành viên đầu tiên!</td></tr>';
+    return;
+  }
+  tbody.innerHTML = state.members.map(m => `<tr>
+    <td><b>${m.name}</b></td>
+    <td class="${m.balance > 0 ? 'amount-pos' : m.balance < 0 ? 'amount-neg' : 'amount-zero'}">${fmt(m.balance)}</td>
+    <td class="amount-pos">${fmt(m.totalIn || 0)}</td>
+    <td class="amount-neg">${fmt(m.totalOut || 0)}</td>
+    <td><button class="btn btn-danger" style="padding:5px 10px;font-size:11px" onclick="deleteMember('${m.id}')">Xóa</button></td>
+  </tr>`).join('');
+}
+
+function renderTopupSelect() {
+  const sel = document.getElementById('topup-member');
+  const v = sel.value;
+  sel.innerHTML = state.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+  if (v) sel.value = v;
+}
+
+function renderSessionMembers() {
+  const grid = document.getElementById('sess-members');
+  if (!state.members.length) {
+    grid.innerHTML = '<span style="color:var(--muted);font-size:13px">Chưa có thành viên. Hãy thêm ở tab Thành viên trước.</span>';
+    return;
+  }
+  grid.innerHTML = state.members.map(m => `
+    <label class="member-chip" id="chip-${m.id}" onclick="toggleChip('${m.id}')">
+      <input type="checkbox" id="ck-${m.id}">
+      ${m.name}
+    </label>
+  `).join('');
+}
+
+function toggleChip(id) {
+  const ck = document.getElementById('ck-' + id);
+  ck.checked = !ck.checked;
+  document.getElementById('chip-' + id).classList.toggle('checked', ck.checked);
+  calcPerPerson();
+}
+
+function calcPerPerson() {
+  const amount = parseFloat(document.getElementById('sess-amount').value) || 0;
+  const checked = state.members.filter(m => document.getElementById('ck-' + m.id)?.checked);
+  const info = document.getElementById('per-person-info');
+  if (amount > 0 && checked.length > 0) {
+    info.style.display = 'block';
+    document.getElementById('per-person-val').textContent = fmt(Math.ceil(amount / checked.length));
+  } else {
+    info.style.display = 'none';
+  }
+}
+
+function renderHistory() {
+  const filterMonth = document.getElementById('history-filter-month')?.value || '';
+  const filterType = document.getElementById('history-filter-type')?.value || '';
+
+  let txns = [...state.transactions].reverse();
+  if (filterMonth) txns = txns.filter(t => t.date.startsWith(filterMonth));
+  if (filterType) txns = txns.filter(t => t.type === filterType);
+
+  const wrap = document.getElementById('history-table-wrap');
+  if (!txns.length) {
+    wrap.innerHTML = '<div class="empty"><div class="empty-icon">📋</div>Không có giao dịch nào</div>';
+    return;
+  }
+
+  wrap.innerHTML = `<table>
+    <thead><tr><th>Ngày</th><th>Mô tả</th><th>Số tiền</th><th>Loại</th><th>Thành viên</th><th>Mỗi người</th><th></th></tr></thead>
+    <tbody>
+    ${txns.map(t => {
+      const memberNames = (t.memberIds || []).map(id => {
+        const m = state.members.find(x => x.id === id);
+        return m ? m.name : '?';
+      }).join(', ');
+      return `<tr>
+        <td style="color:var(--muted);white-space:nowrap">${t.date}</td>
+        <td>${t.desc}</td>
+        <td class="${t.type === 'topup' ? 'amount-pos' : 'amount-neg'}">${fmt(t.amount)}</td>
+        <td>${t.type === 'session' ? `<span class="badge badge-red">${t.category || 'Buổi'}</span>` : t.amount >= 0 ? `<span class="badge badge-green">Nạp tiền</span>` : `<span class="badge badge-red">Trừ tiền</span>`}</td>
+        <td style="font-size:12px;color:var(--muted)">${memberNames || '—'}</td>
+        <td class="amount-zero">${t.perPerson ? fmt(t.perPerson) : '—'}</td>
+        <td><button class="btn btn-danger" style="padding:4px 8px;font-size:11px" onclick="deleteTransaction('${t.id}')">×</button></td>
+      </tr>`;
+    }).join('')}
+    </tbody>
+  </table>`;
+}
+
+function populateHistoryMonths() {
+  const sel = document.getElementById('history-filter-month');
+  if (!sel) return;
+  const cur = sel.value;
+  const months = new Set();
+  state.transactions.forEach(t => {
+    const ym = t.date.substring(0, 7);
+    months.add(ym);
+  });
+  const opts = ['<option value="">Tất cả tháng</option>'];
+  [...months].sort().reverse().forEach(m => {
+    const [y, mo] = m.split('-');
+    opts.push(`<option value="${m}" ${cur === m ? 'selected' : ''}>Tháng ${mo}/${y}</option>`);
+  });
+  sel.innerHTML = opts.join('');
+}
+
+function renderExportPreview() {
+  const month = parseInt(document.getElementById('export-month')?.value || new Date().getMonth() + 1);
+  const year = parseInt(document.getElementById('export-year')?.value || new Date().getFullYear());
+  const ym = `${year}-${String(month).padStart(2, '0')}`;
+
+  const sessions = state.transactions.filter(t => t.type === 'session' && t.date.startsWith(ym));
+  const topups = state.transactions.filter(t => t.type === 'topup' && t.date.startsWith(ym));
+
+  const prev = document.getElementById('export-preview');
+  if (!sessions.length && !topups.length) {
+    prev.innerHTML = '<div class="empty">Không có dữ liệu tháng này</div>';
+    return;
+  }
+
+  const totalSpent = sessions.reduce((s, t) => s + t.amount, 0);
+  const totalTopup = topups.reduce((s, t) => s + t.amount, 0);
+
+  prev.innerHTML = `
+    <div class="stat-grid" style="margin-bottom:16px">
+      <div class="stat"><div class="stat-label">Số buổi</div><div class="stat-val">${sessions.length}</div></div>
+      <div class="stat"><div class="stat-label">Tổng chi</div><div class="stat-val neg">${fmt(totalSpent)}</div></div>
+      <div class="stat"><div class="stat-label">Tổng nạp</div><div class="stat-val pos">${fmt(totalTopup)}</div></div>
+    </div>
+    <div class="text-muted">📄 File Excel sẽ gồm: Sheet tổng hợp từng người + Sheet chi tiết buổi + Sheet nạp tiền</div>
+  `;
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────────────────────────
+function openAddMember() {
+  document.getElementById('new-member-name').value = '';
+  document.getElementById('new-member-balance').value = '0';
+  document.getElementById('modal-add-member').classList.add('open');
+  setTimeout(() => document.getElementById('new-member-name').focus(), 100);
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function addMember() {
+  const name = document.getElementById('new-member-name').value.trim();
+  const balance = parseFloat(document.getElementById('new-member-balance').value) || 0;
+  if (!name) return toast('Hãy nhập tên thành viên', 'error');
+  if (state.members.find(m => m.name === name)) return toast('Tên này đã tồn tại', 'error');
+  state.members.push({ id: uid(), name, balance, totalIn: balance > 0 ? balance : 0, totalOut: balance < 0 ? -balance : 0 });
+  save(); closeModal('modal-add-member'); render();
+  toast('Đã thêm thành viên ' + name);
+}
+
+function deleteMember(id) {
+  if (!confirm('Xóa thành viên này? Lịch sử giao dịch vẫn được giữ.')) return;
+  state.members = state.members.filter(m => m.id !== id);
+  save(); render(); toast('Đã xóa thành viên');
+}
+
+function doTopup() {
+  const memberId = document.getElementById('topup-member').value;
+  const amount = parseFloat(document.getElementById('topup-amount').value);
+  const note = document.getElementById('topup-note').value.trim();
+  if (!memberId) return toast('Chọn thành viên', 'error');
+  if (!amount || amount <= 0) return toast('Nhập số tiền hợp lệ', 'error');
+  const m = state.members.find(x => x.id === memberId);
+  m.balance += amount;
+  m.totalIn = (m.totalIn || 0) + amount;
+  state.transactions.push({ id: uid(), date: today(), type: 'topup', desc: note || `${m.name} nạp tiền`, amount, memberIds: [memberId] });
+  document.getElementById('topup-amount').value = '';
+  document.getElementById('topup-note').value = '';
+  save(); render(); toast(`+${fmt(amount)} cho ${m.name}`);
+}
+
+function doDeduct() {
+  const memberId = document.getElementById('topup-member').value;
+  const amount = parseFloat(document.getElementById('topup-amount').value);
+  const note = document.getElementById('topup-note').value.trim();
+  if (!memberId) return toast('Chọn thành viên', 'error');
+  if (!amount || amount <= 0) return toast('Nhập số tiền hợp lệ', 'error');
+  const m = state.members.find(x => x.id === memberId);
+  m.balance -= amount;
+  m.totalOut = (m.totalOut || 0) + amount;
+  state.transactions.push({ id: uid(), date: today(), type: 'topup', desc: note || `Trừ tiền ${m.name}`, amount: -amount, memberIds: [memberId] });
+  document.getElementById('topup-amount').value = '';
+  document.getElementById('topup-note').value = '';
+  save(); render(); toast(`-${fmt(amount)} từ ${m.name}`, 'error');
+}
+
+function saveSession() {
+  const date = document.getElementById('sess-date').value;
+  const desc = document.getElementById('sess-desc').value.trim();
+  const amount = parseFloat(document.getElementById('sess-amount').value);
+  const category = document.getElementById('sess-type').value;
+  const memberIds = state.members.filter(m => document.getElementById('ck-' + m.id)?.checked).map(m => m.id);
+
+  if (!date) return toast('Chọn ngày', 'error');
+  if (!desc) return toast('Nhập mô tả', 'error');
+  if (!amount || amount <= 0) return toast('Nhập số tiền hợp lệ', 'error');
+  if (!memberIds.length) return toast('Chọn ít nhất 1 thành viên có mặt', 'error');
+
+  const perPerson = Math.ceil(amount / memberIds.length);
+
+  memberIds.forEach(id => {
+    const m = state.members.find(x => x.id === id);
+    if (m) {
+      m.balance -= perPerson;
+      m.totalOut = (m.totalOut || 0) + perPerson;
+    }
+  });
+
+  state.transactions.push({ id: uid(), date, type: 'session', desc, amount, category, memberIds, perPerson });
+  save(); render();
+
+  // reset form
+  document.getElementById('sess-desc').value = '';
+  document.getElementById('sess-amount').value = '';
+  document.getElementById('per-person-info').style.display = 'none';
+  state.members.forEach(m => {
+    const ck = document.getElementById('ck-' + m.id);
+    if (ck) ck.checked = false;
+    const chip = document.getElementById('chip-' + m.id);
+    if (chip) chip.classList.remove('checked');
+  });
+
+  toast(`Đã lưu buổi! ${memberIds.length} người × ${fmt(perPerson)} = ${fmt(amount)}`);
+}
+
+function deleteTransaction(id) {
+  const txn = state.transactions.find(t => t.id === id);
+  if (!txn) return;
+  if (!confirm('Xóa giao dịch này? Số dư các thành viên sẽ được hoàn lại.')) return;
+
+  // Reverse the transaction
+  if (txn.type === 'session') {
+    txn.memberIds.forEach(mid => {
+      const m = state.members.find(x => x.id === mid);
+      if (m) {
+        m.balance += txn.perPerson;
+        m.totalOut = Math.max(0, (m.totalOut || 0) - txn.perPerson);
+      }
+    });
+  } else if (txn.type === 'topup') {
+    txn.memberIds.forEach(mid => {
+      const m = state.members.find(x => x.id === mid);
+      if (m) {
+        m.balance -= txn.amount;
+        if (txn.amount > 0) m.totalIn = Math.max(0, (m.totalIn || 0) - txn.amount);
+        else m.totalOut = Math.max(0, (m.totalOut || 0) - (-txn.amount));
+      }
+    });
+  }
+
+  state.transactions = state.transactions.filter(t => t.id !== id);
+  save(); render(); toast('Đã xóa giao dịch');
+}
+
+function clearAll() {
+  if (!confirm('Bạn có chắc muốn XÓA TOÀN BỘ dữ liệu? Hành động này không thể hoàn tác!')) return;
+  if (!confirm('Xác nhận lần 2: Xóa hết thật không?')) return;
+  state = { members: [], transactions: [] };
+  save(); render(); toast('Đã xóa toàn bộ dữ liệu', 'error');
+}
+
+// ─── EXPORT EXCEL ────────────────────────────────────────────────────────────
+function exportExcel() {
+  const month = parseInt(document.getElementById('export-month').value);
+  const year = parseInt(document.getElementById('export-year').value);
+  const ym = `${year}-${String(month).padStart(2, '0')}`;
+  const monthLabel = `Tháng ${month}/${year}`;
+
+  const sessions = state.transactions.filter(t => t.type === 'session' && t.date.startsWith(ym));
+  const topups = state.transactions.filter(t => t.type === 'topup' && t.date.startsWith(ym));
+
+  const wb = XLSX.utils.book_new();
+
+  // SHEET 1: TỔNG HỢP TỪNG NGƯỜI
+  const summaryRows = [
+    [`BÁO CÁO QUỸ NHÓM — ${monthLabel}`],
+    [],
+    ['Thành viên', 'Số buổi tham gia', 'Tổng tiêu buổi', 'Tiền nạp/trả', 'Số dư hiện tại'],
+  ];
+  state.members.forEach(m => {
+    const mSessions = sessions.filter(t => t.memberIds.includes(m.id));
+    const mSpent = mSessions.reduce((s, t) => s + t.perPerson, 0);
+    const mTopup = topups.filter(t => t.memberIds.includes(m.id)).reduce((s, t) => s + t.amount, 0);
+    summaryRows.push([m.name, mSessions.length, mSpent, mTopup, m.balance]);
+  });
+  summaryRows.push([]);
+  summaryRows.push(['Tổng chi buổi', '', sessions.reduce((s, t) => s + t.amount, 0), '', '']);
+  const ws1 = XLSX.utils.aoa_to_sheet(summaryRows);
+  ws1['!cols'] = [{ wch: 20 }, { wch: 18 }, { wch: 18 }, { wch: 16 }, { wch: 16 }];
+  XLSX.utils.book_append_sheet(wb, ws1, 'Tổng hợp');
+
+  // SHEET 2: CHI TIẾT TỪNG BUỔI (với cột từng người)
+  const detailHeader = ['Ngày', 'Mô tả', 'Loại', 'Tổng tiền', 'Số người', 'Mỗi người', ...state.members.map(m => m.name)];
+  const detailRows = [detailHeader];
+  sessions.forEach(t => {
+    const row = [t.date, t.desc, t.category, t.amount, t.memberIds.length, t.perPerson];
+    state.members.forEach(m => {
+      row.push(t.memberIds.includes(m.id) ? t.perPerson : 0);
+    });
+    detailRows.push(row);
+  });
+  // total row
+  const totRow = ['', 'TỔNG CỘNG', '', sessions.reduce((s, t) => s + t.amount, 0), '', ''];
+  state.members.forEach(m => {
+    const total = sessions.filter(t => t.memberIds.includes(m.id)).reduce((s, t) => s + t.perPerson, 0);
+    totRow.push(total);
+  });
+  detailRows.push(totRow);
+  const ws2 = XLSX.utils.aoa_to_sheet(detailRows);
+  ws2['!cols'] = [{ wch: 12 }, { wch: 24 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 12 }, ...state.members.map(() => ({ wch: 14 }))];
+  XLSX.utils.book_append_sheet(wb, ws2, 'Chi tiết buổi');
+
+  // SHEET 3: NẠP TIỀN
+  const topupRows = [
+    [`NẠP TIỀN / TRẢ NỢ — ${monthLabel}`],
+    [],
+    ['Ngày', 'Thành viên', 'Số tiền', 'Ghi chú'],
+  ];
+  topups.forEach(t => {
+    const names = t.memberIds.map(id => state.members.find(x => x.id === id)?.name || '?').join(', ');
+    topupRows.push([t.date, names, t.amount, t.desc]);
+  });
+  const ws3 = XLSX.utils.aoa_to_sheet(topupRows);
+  ws3['!cols'] = [{ wch: 12 }, { wch: 20 }, { wch: 14 }, { wch: 30 }];
+  XLSX.utils.book_append_sheet(wb, ws3, 'Nạp tiền');
+
+  XLSX.writeFile(wb, `Quy-Nhom-${monthLabel.replace(' ', '-')}.xlsx`);
+  toast('Đã tải file Excel!');
+}
+
+// ─── UTILS ───────────────────────────────────────────────────────────────────
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function today() { return new Date().toISOString().split('T')[0]; }
+
+function toast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  clearTimeout(t._to);
+  t._to = setTimeout(() => t.className = '', 3000);
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+load();
+document.getElementById('sess-date').value = today();
+document.getElementById('export-month').value = new Date().getMonth() + 1;
+document.getElementById('export-year').value = new Date().getFullYear();
+render();
+</script>
+</body>
+</html>
